@@ -710,7 +710,7 @@
         countInfo.textContent = "Chyba načítání";
       }
     }
-    function setDayAndMonthDisabled(isDisabled) {
+        function setDayAndMonthDisabled(isDisabled) {
       monthSelect.disabled = isDisabled;
       if (isDisabled) {
         monthSelect.value = "";
@@ -722,26 +722,29 @@
       });
     }
 
-        document.querySelectorAll("#quickTimeGroup .pill-btn[data-range]").forEach(btn => {
+    document.querySelectorAll("#quickTimeGroup .pill-btn[data-range]").forEach(btn => {
       btn.addEventListener("click", () => {
         document.querySelectorAll("#quickTimeGroup .pill-btn[data-range]").forEach(b => b.classList.remove("active"));
         btn.classList.add("active");
         activeRange = btn.dataset.range;
-        if (activeRange !== "all") monthSelect.value = "";
 
-        if (activeRange === "today") {
-          setDayAndMonthDisabled(true);
-          todayMapBox.classList.add("open");
-          renderEvents();
-          updateTodayMap();
-        } else {
+        if (activeRange === "all") {
           setDayAndMonthDisabled(false);
           todayMapBox.classList.remove("open");
           renderEvents();
+        } else {
+          setDayAndMonthDisabled(true);
+          if (activeRange === "today") {
+            todayMapBox.classList.add("open");
+            renderEvents();
+            updateTodayMap();
+          } else {
+            todayMapBox.classList.remove("open");
+            renderEvents();
+          }
         }
       });
     });
-
 
     favOnlyBtn.addEventListener("click", () => {
       onlyFavorites = !onlyFavorites;
@@ -749,8 +752,9 @@
       renderEvents();
     });
 
-        document.querySelectorAll("#weekdayGroup .day-btn").forEach(btn => {
+    document.querySelectorAll("#weekdayGroup .day-btn").forEach(btn => {
       btn.addEventListener("click", () => {
+        if (activeRange !== "all") return;
         const day = Number(btn.dataset.day);
         if (selectedDays.has(day)) {
           selectedDays.delete(day);
@@ -766,6 +770,7 @@
     searchInput.addEventListener("input", renderEvents);
     venueSelect.addEventListener("change", renderEvents);
     monthSelect.addEventListener("change", () => {
+      if (activeRange !== "all") return;
       if (monthSelect.value) {
         activeRange = "all";
         todayMapBox.classList.remove("open");
@@ -774,7 +779,7 @@
       renderEvents();
     });
 
-        resetBtn.addEventListener("click", () => {
+    resetBtn.addEventListener("click", () => {
       searchInput.value = "";
       venueSelect.value = "";
       monthSelect.value = "";
@@ -793,6 +798,7 @@
   </script>
 </body>
 </html>
+
 
 
 
