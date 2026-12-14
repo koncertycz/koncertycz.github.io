@@ -3,31 +3,43 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://*.npoint.io; img-src 'self' data: https:;" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://unpkg.com; style-src 'self' 'unsafe-inline' https://unpkg.com; connect-src 'self' https://*.npoint.io; img-src 'self' data: https: https://*.tile.openstreetmap.org;" />
   <title>Pražské koncerty | Přehled klubové scény</title>
-  <meta name="description" content="Přehledný program koncertů, DJ setů a klubových nocí v Praze. Aktuální akce z více než 30 pražských klubů na jednom místě – dnes, o víkendu i na další měsíce." />
+  <meta name="description" content="Přehledný program koncertů, DJ setů a klubových nocí v Praze. Aktuální akce z více než 35 pražských klubů na jednom místě – dnes, o víkendu i na další měsíce." />
   <meta name="keywords" content="koncerty, koncerty Praha, pražské koncerty, program klubů Praha, koncerty dnes Praha, živá hudba Praha, vstupenky na koncerty, hudba, akce" />
   <meta name="robots" content="index, follow" />
-  <link rel="canonical" href="https://koncertycz.github.io/" />
+   <link rel="canonical" href="https://koncertycz.github.io" />
 
-  <!-- Open Graph pro sdílení na sítích -->
   <meta property="og:type" content="website" />
   <meta property="og:locale" content="cs_CZ" />
   <meta property="og:title" content="Pražské koncerty | Přehled klubové scény" />
-  <meta property="og:description" content="Aktuální přehled koncertů a klubových akcí z více než 30 pražských klubů na jednom místě." />
-  <meta property="og:url" content="https://koncertycz.github.io/" />
+  <meta property="og:description" content="Aktuální přehled koncertů a klubových akcí z více než 35 pražských klubů na jednom místě." />
+  <meta property="og:url" content="https://koncertycz.github.io" />
 
-  <!-- Strukturovaná data (Schema.org) pro Google a Seznam -->
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@type": "WebSite",
     "name": "Pražské koncerty | Přehled klubové scény",
-    "url": "https://github.io",
+    "url": "https://koncertycz.github.io",
     "description": "Aktuální přehled koncertů a klubových akcí v Praze.",
     "inLanguage": "cs"
   }
   </script>
+
+  <script>
+    (function() {
+      var base = "https://" + "unpkg.com" + "/leaflet@1.9.4/dist/";
+      var l = document.createElement("link");
+      l.rel = "stylesheet";
+      l.href = base + "leaflet.css";
+      document.head.appendChild(l);
+      var s = document.createElement("script");
+      s.src = base + "leaflet.js";
+      document.head.appendChild(s);
+    })();
+  </script>
+
   <style>
     :root {
       --bg: #0f1115;
@@ -148,6 +160,18 @@
       color: var(--text-muted);
     }
 
+    #todayMapBox {
+      display: none;
+      margin-bottom: 1.25rem;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      background: var(--surface);
+    }
+    #todayMapBox.open { display: block; }
+    #todayMap { height: 390px; width: 100%; }
+    .leaflet-tile-pane { filter: invert(100%) hue-rotate(180deg) brightness(95%) contrast(90%); }
+
     .month-header {
       font-size: 1.15rem;
       font-weight: 700;
@@ -204,6 +228,16 @@
     }
     .genre-badge:hover { border-color: var(--tag-text); }
 
+    .price-badge {
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: #34d399;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
     .card-actions {
       display: flex;
       align-items: center;
@@ -244,15 +278,6 @@
       border-radius: 12px;
       border: 1px solid var(--border);
     }
-    .price-badge {
-      background: rgba(16, 185, 129, 0.14);
-      border: 1px solid rgba(16, 185, 129, 0.35);
-      color: #34d399;
-      padding: 2px 8px;
-      border-radius: 6px;
-      font-size: 0.82rem;
-      font-weight: 600;
-    }
   </style>
 </head>
 <body>
@@ -269,7 +294,7 @@
         <div class="pill-group" id="quickTimeGroup">
           <span class="pill-label">Kdy:</span>
           <button class="pill-btn active" data-range="all">Vše</button>
-          <button class="pill-btn" data-range="today">Dnes</button>
+          <button class="pill-btn" data-range="today">Dnes 🗺️</button>
           <button class="pill-btn" data-range="tomorrow">Zítra</button>
           <button class="pill-btn" data-range="weekend">Víkend (Pá–Ne)</button>
           <button class="pill-btn" data-range="week">Týden (7 dní)</button>
@@ -284,8 +309,8 @@
           <button class="pill-btn day-btn" data-day="4">Čt</button>
           <button class="pill-btn day-btn" data-day="5">Pá</button>
           <button class="pill-btn day-btn" data-day="6">So</button>
-          <button class="pill-btn day-btn" data-day="0">Ne</button>
-        </div>
+	  <button class="pill-btn day-btn" data-day="0">Ne</button>
+       </div>
       </div>
 
       <div class="filters">
@@ -301,13 +326,16 @@
       <span id="todayInfo"></span>
     </div>
 
+    <div id="todayMapBox">
+      <div id="todayMap"></div>
+    </div>
+
     <div id="content">
       <p style="color: var(--text-muted); text-align: center; padding: 2rem;">
         Aktuální přehled koncertů a klubových nocí v Praze: Roxy, Rock Café, Jazz Dock, MeetFactory, Palác Akropolis, Lucerna Music Bar, Cross Club, Forum Karlín, O2 arena, O2 universum, Archa+, Bike Jesus, Fuchs2 a další pražské kluby.
       </p>
     </div>
   </main>
-
   <script>
     const API_URL = "https://api." + "npoint.io/" + "ec4763eb261bad2e0358";
     const STORAGE_KEY = "praha_koncerty_favs_v1";
@@ -326,6 +354,52 @@
     const contentEl = document.getElementById("content");
     const countInfo = document.getElementById("countInfo");
     const todayInfo = document.getElementById("todayInfo");
+    const todayMapBox = document.getElementById("todayMapBox");
+
+    let leafletMap = null;
+    let markersLayer = null;
+
+            const VENUE_COORDS = {
+      "Roxy Prague": { lat: 50.09075, lng: 14.42646, addr: "Dlouhá 731/33, Praha 1" },
+       "Rock Café": { lat: 50.08152, lng: 14.41785, addr: "Národní 116/20, Praha 1" },
+      "Malostranská beseda": { lat: 50.08814, lng: 14.40362, addr: "Malostranské nám. 35/21, Praha 1" },
+      "Klub 007 Strahov": { lat: 50.08115, lng: 14.39135, addr: "Chaloupeckého 1903/7, Praha 6" },
+      "Jazz Dock": { lat: 50.07368, lng: 14.40888, addr: "Janáčkovo nábř. 3249/2, Praha 5" },
+      "Futurum Music Bar": { lat: 50.07361, lng: 14.40364, addr: "Zborovská 84/7, Praha 5" },
+      "MeetFactory": { lat: 50.05312, lng: 14.40834, addr: "Ke Sklárně 3213/15, Praha 5" },
+      "Cross Club": { lat: 50.10862, lng: 14.44361, addr: "Plynární 1096/23, Praha 7" },
+      "Modrá Vopice": { lat: 50.10234, lng: 14.48832, addr: "K Žižkovu 282/9, Praha 9" },
+      "Lucerna Music Bar": { lat: 50.08128, lng: 14.42584, addr: "Vodičkova 704/36, Praha 1" },
+      "Palác Akropolis": { lat: 50.08251, lng: 14.44852, addr: "Kubelíkova 1548/27, Praha 3" },
+      "Forum Karlín": { lat: 50.09214, lng: 14.45172, addr: "Pernerova 53, Praha 8" },
+      "SaSaZu": { lat: 50.09942, lng: 14.44531, addr: "Bubenské nábř. 306/13, Praha 7" },
+      "Café V lese": { lat: 50.07191, lng: 14.44432, addr: "Krymská 273/12, Praha 10" },
+      "Fuchs2": { lat: 50.09815, lng: 14.43745, addr: "ostrov Štvanice 1125, Praha 7" },
+      "Bike Jesus": { lat: 50.09802, lng: 14.43715, addr: "ostrov Štvanice 1125, Praha 7" },
+      "OX Club Prague": { lat: 50.07521, lng: 14.43942, addr: "Francouzská 75/4, Praha 2" },
+      "O2 arena": { lat: 50.10481, lng: 14.49362, addr: "Českomoravská 2345/17, Praha 9" },
+      "O2 universum": { lat: 50.10421, lng: 14.49191, addr: "Českomoravská 2345/17, Praha 9" },
+      "Vagon Klub": { lat: 50.08198, lng: 14.41835, addr: "Národní 961/25, Praha 1" },
+      "Chapeau Rouge": { lat: 50.08882, lng: 14.42391, addr: "Jakubská 647/2, Praha 1" },
+      "Agharta Jazz Centrum": { lat: 50.08721, lng: 14.42162, addr: "Železná 491/16, Praha 1" },
+      "DISTRIKT Klub": { lat: 50.08145, lng: 14.43265, addr: "Washingtonova 1599/17, Praha 1" },
+      "Archa+": { lat: 50.08951, lng: 14.43412, addr: "Na Poříčí 1047/26, Praha 1" },
+      "Epic Prague": { lat: 50.09062, lng: 14.42764, addr: "Revoluční 1003/3, Praha 1" },
+      "Velký sál Lucerna": { lat: 50.08141, lng: 14.42562, addr: "Štěpánská 61, Praha 1" },
+      "Reduta Jazz Club": { lat: 50.08155, lng: 14.41805, addr: "Národní 116/20, Praha 1" },
+      "U Staré paní": { lat: 50.08535, lng: 14.42015, addr: "Michalská 441/9, Praha 1" },
+      "Ankali": { lat: 50.06732, lng: 14.45931, addr: "Lopuchová 58/6, Praha 10" },
+      "U Malého Glena": { lat: 50.08761, lng: 14.40482, addr: "Karmelitská 374/23, Praha 1" },
+      "Klub FAMU": { lat: 50.08235, lng: 14.41345, addr: "Smetanovo nábř. 1012/2, Praha 1" },
+      "Na Slamníku": { lat: 50.10321, lng: 14.40262, addr: "Wolkerova 12, Praha 6" },
+      "Balbínova poetická hospůdka": { lat: 50.07851, lng: 14.43752, addr: "Balbínova 404/6, Praha 2" },
+      "Carpe Diem Flora": { lat: 50.07685, lng: 14.45935, addr: "Jičínská 1759/4, Praha 3" },
+      "Kaštan - Scéna Unijazzu": { lat: 50.08471, lng: 14.37122, addr: "Bělohorská 201/150, Praha 6" },
+      "Kasárna Karlín": { lat: 50.09062, lng: 14.44312, addr: "Prvního pluku 20/2, Praha 8" },
+      "Kampus Hybernská": { lat: 50.08751, lng: 14.43162, addr: "Hybernská 998/4, Praha 1" },
+      "Punctum - Krásovka": { lat: 50.08462, lng: 14.44491, addr: "Krásova 803/27, Praha 3" }
+    };
+
 
     const czDays = ["Ne", "Po", "Út", "St", "Čt", "Pá", "So"];
     const czMonths = [
@@ -456,10 +530,70 @@
         monthSelect.appendChild(opt);
       });
     }
-    function getMapUrl(venue) {
+
+        function getMapUrl(venue) {
       const host = ["www", "google", "com"].join(".");
       const path = ["maps", "search", ""].join("/");
-      return "https://" + host + "/" + path + "?api=1&query=" + encodeURIComponent(venue + " Praha");
+      const info = VENUE_COORDS[venue];
+      const q = info ? `${venue}, ${info.addr}` : `${venue} Praha`;
+      return "https://" + host + "/" + path + "?api=1&query=" + encodeURIComponent(q);
+    }
+
+            function updateTodayMap() {
+      if (typeof L === "undefined") {
+        setTimeout(updateTodayMap, 200);
+        return;
+      }
+      if (!leafletMap) {
+        leafletMap = L.map("todayMap").setView([50.084, 14.432], 13);
+        const osmHost = ["tile", "openstreetmap", "org"].join(".");
+        L.tileLayer("https://{s}." + osmHost + "/{z}/{x}/{y}.png", {
+          attribution: "&copy; OpenStreetMap",
+          maxZoom: 19,
+          referrerPolicy: "no-referrer"
+        }).addTo(leafletMap);
+        markersLayer = L.layerGroup().addTo(leafletMap);
+      }
+
+      markersLayer.clearLayers();
+      const todayIso = toIsoDate(new Date());
+      const todaysEvents = allEvents.filter(ev => ev.date === todayIso);
+
+      const byVenue = {};
+      todaysEvents.forEach(ev => {
+        if (!byVenue[ev.venue]) byVenue[ev.venue] = [];
+        byVenue[ev.venue].push(ev);
+      });
+
+      const bounds = [];
+      Object.entries(byVenue).forEach(([venue, evs]) => {
+        const info = VENUE_COORDS[venue];
+        if (!info) return;
+        const pos = Array.isArray(info) ? info : [info.lat, info.lng];
+        const addr = info.addr || "Praha";
+        bounds.push(pos);
+
+        const popupHtml = `
+          <div style="color:#111; font-size:13px; line-height:1.4; min-width:200px;">
+            <strong style="font-size:14px;">📍 ${esc(venue)}</strong>
+            <div style="color:#555; font-size:11.5px; margin-top:2px;">${esc(addr)}</div>
+            <hr style="margin:5px 0; border:0; border-top:1px solid #ddd;">
+            ${evs.map(e => `
+              <div style="margin-bottom:6px;">
+                <strong>${esc(e.time || "20:00")}</strong> – <a href="${safeUrl(e.url)}" target="_blank" rel="noopener">${esc(e.title)}</a>
+                ${e.price ? `<br><span style="color:#059669; font-weight:600;">🎟️ ${esc(e.price)}</span>` : ""}
+              </div>
+            `).join("")}
+            <a href="${getMapUrl(venue)}" target="_blank" rel="noopener" style="font-size:12px;">Navigovat (Google Mapy) →</a>
+          </div>
+        `;
+        L.marker(pos).bindPopup(popupHtml).addTo(markersLayer);
+      });
+
+      setTimeout(() => {
+        leafletMap.invalidateSize();
+        if (bounds.length > 0) leafletMap.fitBounds(bounds, { maxZoom: 15 });
+      }, 150);
     }
     function renderEvents() {
       const query = normalizeText(searchInput.value.trim());
@@ -580,7 +714,15 @@
         btn.classList.add("active");
         activeRange = btn.dataset.range;
         if (activeRange !== "all") monthSelect.value = "";
-        renderEvents();
+
+        if (activeRange === "today") {
+          todayMapBox.classList.add("open");
+          renderEvents();
+          updateTodayMap();
+        } else {
+          todayMapBox.classList.remove("open");
+          renderEvents();
+        }
       });
     });
 
@@ -590,7 +732,7 @@
       renderEvents();
     });
 
-    document.querySelectorAll("#weekdayGroup .day-btn").forEach(btn => {
+        document.querySelectorAll("#weekdayGroup .day-btn").forEach(btn => {
       btn.addEventListener("click", () => {
         const day = Number(btn.dataset.day);
         if (selectedDays.has(day)) {
@@ -609,6 +751,7 @@
     monthSelect.addEventListener("change", () => {
       if (monthSelect.value) {
         activeRange = "all";
+        todayMapBox.classList.remove("open");
         document.querySelectorAll("#quickTimeGroup .pill-btn[data-range]").forEach(b => b.classList.toggle("active", b.dataset.range === "all"));
       }
       renderEvents();
@@ -621,6 +764,7 @@
       activeRange = "all";
       onlyFavorites = false;
       selectedDays.clear();
+      todayMapBox.classList.remove("open");
       updateFavCounter();
       document.querySelectorAll("#quickTimeGroup .pill-btn[data-range]").forEach(b => b.classList.toggle("active", b.dataset.range === "all"));
       document.querySelectorAll("#weekdayGroup .day-btn").forEach(b => b.classList.remove("active"));
@@ -631,4 +775,6 @@
   </script>
 </body>
 </html>
+
+
 
