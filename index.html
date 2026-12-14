@@ -29,6 +29,8 @@
   }
   </script>
   <style>
+    .venue-badge { text-decoration: none; color: inherit; cursor: pointer; }
+    .venue-badge:hover { text-decoration: underline; }
     :root {
       --bg: #0f1115;
       --surface: #181b22;
@@ -544,12 +546,6 @@
         searchInput.value = genreBadge.dataset.genre;
         renderEvents();
         return;
-      }
-
-      const venueBadge = e.target.closest(".venue-badge");
-      if (venueBadge) {
-        venueSelect.value = venueBadge.dataset.venue;
-        renderEvents();
       }
     });
 
