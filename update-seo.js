@@ -1,6 +1,6 @@
 const fs = require("fs");
 
-const API_URL = "https://npoint.io";
+const API_URL = "https://api.npoint.io/ec4763eb261bad2e0358";
 const HTML_FILE = "index.html";
 
 function esc(str) {
