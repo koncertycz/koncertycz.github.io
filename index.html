@@ -170,8 +170,7 @@
     }
     #todayMapBox.open { display: block; }
     #todayMap { height: 390px; width: 100%; }
-    .leaflet-tile-pane { filter: invert(100%) hue-rotate(180deg) brightness(95%) contrast(90%); }
-
+    
     .month-header {
       font-size: 1.15rem;
       font-weight: 700;
@@ -539,19 +538,18 @@
       return "https://" + host + "/" + path + "?api=1&query=" + encodeURIComponent(q);
     }
 
-            function updateTodayMap() {
+     function updateTodayMap() {
       if (typeof L === "undefined") {
         setTimeout(updateTodayMap, 200);
         return;
       }
-      if (!leafletMap) {
+            if (!leafletMap) {
         leafletMap = L.map("todayMap").setView([50.084, 14.432], 13);
-        const osmHost = ["tile", "openstreetmap", "org"].join(".");
-        L.tileLayer("https://{s}." + osmHost + "/{z}/{x}/{y}.png", {
-          attribution: "&copy; OpenStreetMap",
-          maxZoom: 19,
-          referrerPolicy: "no-referrer"
-        }).addTo(leafletMap);
+        const esriHost = ["server", "arcgisonline", "com"].join(".");
+        const esriPath = ["ArcGIS", "rest", "services", "Canvas"].join("/");
+        const esriBase = "https://" + esriHost + "/" + esriPath + "/";
+        L.tileLayer(esriBase + "World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}", { attribution: "&copy; Esri", maxZoom: 16 }).addTo(leafletMap);
+        L.tileLayer(esriBase + "World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}", { maxZoom: 16 }).addTo(leafletMap);
         markersLayer = L.layerGroup().addTo(leafletMap);
       }
 
