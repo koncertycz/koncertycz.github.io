@@ -127,6 +127,11 @@
     .pill-btn.fav-filter.active { background: rgba(251, 191, 36, 0.2); border-color: var(--star); color: var(--star); }
 
     .day-btn { padding: 0.38rem 0.65rem; min-width: 38px; text-align: center; }
+    .day-btn:disabled, select:disabled {
+      opacity: 0.38;
+      cursor: not-allowed;
+      pointer-events: none;
+    }
 
     .filters {
       display: grid;
@@ -705,8 +710,19 @@
         countInfo.textContent = "Chyba načítání";
       }
     }
+    function setDayAndMonthDisabled(isDisabled) {
+      monthSelect.disabled = isDisabled;
+      if (isDisabled) {
+        monthSelect.value = "";
+        selectedDays.clear();
+      }
+      document.querySelectorAll("#weekdayGroup .day-btn").forEach(b => {
+        b.disabled = isDisabled;
+        if (isDisabled) b.classList.remove("active");
+      });
+    }
 
-    document.querySelectorAll("#quickTimeGroup .pill-btn[data-range]").forEach(btn => {
+        document.querySelectorAll("#quickTimeGroup .pill-btn[data-range]").forEach(btn => {
       btn.addEventListener("click", () => {
         document.querySelectorAll("#quickTimeGroup .pill-btn[data-range]").forEach(b => b.classList.remove("active"));
         btn.classList.add("active");
@@ -714,15 +730,18 @@
         if (activeRange !== "all") monthSelect.value = "";
 
         if (activeRange === "today") {
+          setDayAndMonthDisabled(true);
           todayMapBox.classList.add("open");
           renderEvents();
           updateTodayMap();
         } else {
+          setDayAndMonthDisabled(false);
           todayMapBox.classList.remove("open");
           renderEvents();
         }
       });
     });
+
 
     favOnlyBtn.addEventListener("click", () => {
       onlyFavorites = !onlyFavorites;
@@ -755,13 +774,14 @@
       renderEvents();
     });
 
-    resetBtn.addEventListener("click", () => {
+        resetBtn.addEventListener("click", () => {
       searchInput.value = "";
       venueSelect.value = "";
       monthSelect.value = "";
       activeRange = "all";
       onlyFavorites = false;
       selectedDays.clear();
+      setDayAndMonthDisabled(false);
       todayMapBox.classList.remove("open");
       updateFavCounter();
       document.querySelectorAll("#quickTimeGroup .pill-btn[data-range]").forEach(b => b.classList.toggle("active", b.dataset.range === "all"));
