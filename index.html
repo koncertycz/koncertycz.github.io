@@ -514,7 +514,7 @@
               <div class="event-info">
                 <a class="title" href="${link}" target="_blank" rel="noopener noreferrer">${esc(ev.title)}</a>
                 <div class="event-meta">
-                  <a class="venue-badge" href="https://google.com{encodeURIComponent(ev.venue + ' Praha')}" target="_blank" rel="noopener noreferrer" title="Zobrazit klub na mapě">📍 ${esc(ev.venue)}</a>
+                  <a class="venue-badge" href="https://google.com{encodeURIComponent(ev.venue + ' Praha')}" target="_blank" rel="noopener noreferrer" title="Zobrazit klub na Google Mapách">📍 ${esc(ev.venue)}</a>
                   ${ev.genre ? `<span class="genre-badge" data-genre="${esc(ev.genre)}" title="Filtrovat tento žánr">${esc(ev.genre)}</span>` : ""}
                   ${ev.price ? `<span class="price-badge">🎟️ ${esc(ev.price)}</span>` : ""}
                 </div>
