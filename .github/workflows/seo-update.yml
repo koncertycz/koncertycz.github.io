@@ -1,0 +1,31 @@
+name: Aktualizace koncertů pro SEO
+
+on:
+  schedule:
+    - cron: '0 5 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-html:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Stažení repozitáře
+        uses: actions/checkout@v4
+
+      - name: Nastavení Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Generování koncertů do HTML a Sitemap
+        run: node update-seo.js
+
+      - name: Uložení změn do GitHubu
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@https://github.com"
+          git add index.html sitemap.xml
+          git diff --staged --quiet || (git commit -m "Automatická SEO aktualizace programu" && git push)
